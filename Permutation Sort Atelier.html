@@ -1,153 +1,281 @@
 <!doctype html>
 <html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Permutation Sort Atelier</title>
-<meta name="claude:search" content="An interactive permutation sort visualizer. Enter numbers and watch brass columns step through lexicographic permutations until sorted, with code to copy. Plum and gold design.">
-<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,500&family=Figtree:wght@400;600&display=swap" rel="stylesheet">
-<style>
-:root{color-scheme:dark;--bg:#24102b;--panel:#341a3d;--ink:#f6eef2;--mute:#c4aec9;--gold:#e3b862;--rose:#d9849c;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.6 Figtree,system-ui,sans-serif}
-main{max-width:56rem;margin:auto;padding:3rem 1.25rem}
-h1,h2{font-family:"Bodoni Moda",Georgia,serif;font-weight:500;line-height:1.05}
-h1{font-size:clamp(2.6rem,8vw,5.5rem);margin:0 0 1rem}
-h2{font-size:2rem;margin:3.5rem 0 .75rem}
-p{max-width:38rem;color:var(--mute)}
-#stage{display:flex;align-items:flex-end;gap:.5rem;height:18rem;margin:2rem 0 1rem;padding:1rem;background:var(--panel);border-radius:10rem 10rem .5rem .5rem;border:1px solid var(--gold)}
-.col{flex:1;min-width:0;text-align:center;background:linear-gradient(90deg,#a87c32,var(--gold),#a87c32);color:#24102b;font-weight:600;border-radius:3rem 3rem 0 0;transition:height .08s}
-.done .col{background:var(--rose)}
-.row{display:flex;flex-wrap:wrap;gap:.75rem}
-input,button{font:inherit;padding:.8rem 1.2rem;border-radius:2rem;border:1px solid var(--gold);background:transparent;color:var(--ink)}
-input{flex:1;min-width:14rem}
-button{cursor:pointer}
-button.primary{background:var(--gold);color:#24102b;font-weight:600}
-:focus-visible{outline:3px solid var(--rose);outline-offset:2px}
-output{display:block;min-height:1.6rem;margin-top:1rem}
-pre{overflow-x:auto;background:var(--panel);padding:1.25rem;border-radius:.5rem}
-@media (prefers-reduced-motion:reduce){.col{transition:none}}
-</style>
-</head>
-<body>
-<main>
-<h1>Every arrangement, until one is right.</h1>
-<p>Permutation sort tries orderings one at a time. Give it up to eight numbers and watch it work.</p>
-<div id="stage" aria-label="Current arrangement"></div>
-<div class="row">
-<input id="nums" value="25, 32, 12, 7, 20" aria-label="Numbers, separated by commas">
-<button class="primary" id="run">Sort these numbers</button>
-<button id="shuffle">Shuffle</button>
-</div>
-<output id="status" aria-live="polite"></output>
-<h2>The cost of patience</h2>
-<p id="cost"></p>
-<h2>Take the code</h2>
-<pre><code id="code"></code></pre>
-<button id="copy">Copy code</button>
-</main>
-<script>
-const isSorted = a => a.every((v, i) => i === 0 || a[i - 1] <= v);
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <title>Permutation Sort Atelier</title>
+    <meta
+      name="claude:search"
+      content="An interactive permutation sort visualizer. Enter numbers and watch brass columns step through lexicographic permutations until sorted, with code to copy. Plum and gold design."
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,500&family=Figtree:wght@400;600&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #24102b;
+        --panel: #341a3d;
+        --ink: #f6eef2;
+        --mute: #c4aec9;
+        --gold: #e3b862;
+        --rose: #d9849c;
+        box-sizing: border-box;
+        padding: env(safe-area-inset-top, 0) 0 env(safe-area-inset-bottom, 0);
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font:
+          1rem/1.6 Figtree,
+          system-ui,
+          sans-serif;
+      }
+      main {
+        max-width: 56rem;
+        margin: auto;
+        padding: 3rem 1.25rem;
+      }
+      h1,
+      h2 {
+        font-family: "Bodoni Moda", Georgia, serif;
+        font-weight: 500;
+        line-height: 1.05;
+      }
+      h1 {
+        font-size: clamp(2.6rem, 8vw, 5.5rem);
+        margin: 0 0 1rem;
+      }
+      h2 {
+        font-size: 2rem;
+        margin: 3.5rem 0 0.75rem;
+      }
+      p {
+        max-width: 38rem;
+        color: var(--mute);
+      }
+      #stage {
+        display: flex;
+        align-items: flex-end;
+        gap: 0.5rem;
+        height: 18rem;
+        margin: 2rem 0 1rem;
+        padding: 1rem;
+        background: var(--panel);
+        border-radius: 10rem 10rem 0.5rem 0.5rem;
+        border: 1px solid var(--gold);
+      }
+      .col {
+        flex: 1;
+        min-width: 0;
+        text-align: center;
+        background: linear-gradient(90deg, #a87c32, var(--gold), #a87c32);
+        color: #24102b;
+        font-weight: 600;
+        border-radius: 3rem 3rem 0 0;
+        transition: height 0.08s;
+      }
+      .done .col {
+        background: var(--rose);
+      }
+      .row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.75rem;
+      }
+      input,
+      button {
+        font: inherit;
+        padding: 0.8rem 1.2rem;
+        border-radius: 2rem;
+        border: 1px solid var(--gold);
+        background: transparent;
+        color: var(--ink);
+      }
+      input {
+        flex: 1;
+        min-width: 14rem;
+      }
+      button {
+        cursor: pointer;
+      }
+      button.primary {
+        background: var(--gold);
+        color: #24102b;
+        font-weight: 600;
+      }
+      :focus-visible {
+        outline: 3px solid var(--rose);
+        outline-offset: 2px;
+      }
+      output {
+        display: block;
+        min-height: 1.6rem;
+        margin-top: 1rem;
+      }
+      pre {
+        overflow-x: auto;
+        background: var(--panel);
+        padding: 1.25rem;
+        border-radius: 0.5rem;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .col {
+          transition: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Every arrangement, until one is right.</h1>
+      <p>
+        Permutation sort tries orderings one at a time. Give it up to eight
+        numbers and watch it work.
+      </p>
+      <div id="stage" aria-label="Current arrangement"></div>
+      <div class="row">
+        <input
+          id="nums"
+          value="25, 32, 12, 7, 20"
+          aria-label="Numbers, separated by commas"
+        />
+        <button class="primary" id="run">Sort these numbers</button>
+        <button id="shuffle">Shuffle</button>
+      </div>
+      <output id="status" aria-live="polite"></output>
+      <h2>The cost of patience</h2>
+      <p id="cost"></p>
+      <h2>Take the code</h2>
+      <pre><code id="code"></code></pre>
+      <button id="copy">Copy code</button>
+    </main>
+    <script>
+      const isSorted = (a) => a.every((v, i) => i === 0 || a[i - 1] <= v);
 
-function nextPermutation(a) {
-  let i = a.length - 2;
-  while (i >= 0 && a[i] >= a[i + 1]) i--;
-  if (i >= 0) {
-    let j = a.length - 1;
-    while (a[j] <= a[i]) j--;
-    [a[i], a[j]] = [a[j], a[i]];
-  }
-  for (let l = i + 1, r = a.length - 1; l < r; l++, r--) [a[l], a[r]] = [a[r], a[l]];
-  return a;
-}
+      function nextPermutation(a) {
+        let i = a.length - 2;
+        while (i >= 0 && a[i] >= a[i + 1]) i--;
+        if (i >= 0) {
+          let j = a.length - 1;
+          while (a[j] <= a[i]) j--;
+          [a[i], a[j]] = [a[j], a[i]];
+        }
+        for (let l = i + 1, r = a.length - 1; l < r; l++, r--)
+          [a[l], a[r]] = [a[r], a[l]];
+        return a;
+      }
 
-function permutationSort(input) {
-  const a = [...input];
-  while (!isSorted(a)) nextPermutation(a);
-  return a;
-}
+      function permutationSort(input) {
+        const a = [...input];
+        while (!isSorted(a)) nextPermutation(a);
+        return a;
+      }
 
-const $ = id => document.getElementById(id);
-let timer;
+      const $ = (id) => document.getElementById(id);
+      let timer;
 
-function parse() {
-  const parts = $('nums').value.split(',').map(s => s.trim());
-  const nums = parts.map(Number);
-  const ok = parts.length <= 8 && parts.every(Boolean) && nums.every(Number.isFinite);
-  return ok ? nums : null;
-}
+      function parse() {
+        const parts = $("nums")
+          .value.split(",")
+          .map((s) => s.trim());
+        const nums = parts.map(Number);
+        const ok =
+          parts.length <= 8 &&
+          parts.every(Boolean) &&
+          nums.every(Number.isFinite);
+        return ok ? nums : null;
+      }
 
-function draw(a) {
-  const min = Math.min(0, ...a);
-  const span = Math.max(...a) - min || 1;
-  $('stage').replaceChildren(...a.map(v => {
-    const d = document.createElement('div');
-    d.className = 'col';
-    d.style.height = 12 + 80 * (v - min) / span + '%';
-    d.textContent = v;
-    return d;
-  }));
-}
+      function draw(a) {
+        const min = Math.min(0, ...a);
+        const span = Math.max(...a) - min || 1;
+        $("stage").replaceChildren(
+          ...a.map((v) => {
+            const d = document.createElement("div");
+            d.className = "col";
+            d.style.height = 12 + (80 * (v - min)) / span + "%";
+            d.textContent = v;
+            return d;
+          })
+        );
+      }
 
-function describe(n) {
-  let f = 1;
-  for (let k = 2; k <= n; k++) f *= k;
-  $('cost').textContent = `${n} numbers allow up to ${f.toLocaleString()} orderings. Twelve would allow 479,001,600.`;
-}
+      function describe(n) {
+        let f = 1;
+        for (let k = 2; k <= n; k++) f *= k;
+        $("cost").textContent =
+          `${n} numbers allow up to ${f.toLocaleString()} orderings. Twelve would allow 479,001,600.`;
+      }
 
-function load() {
-  clearInterval(timer);
-  const a = parse();
-  $('stage').classList.remove('done');
-  if (!a) {
-    $('status').textContent = 'Enter 1 to 8 numbers, separated by commas.';
-    return null;
-  }
-  draw(a);
-  describe(a.length);
-  $('status').textContent = '';
-  return a;
-}
+      function load() {
+        clearInterval(timer);
+        const a = parse();
+        $("stage").classList.remove("done");
+        if (!a) {
+          $("status").textContent =
+            "Enter 1 to 8 numbers, separated by commas.";
+          return null;
+        }
+        draw(a);
+        describe(a.length);
+        $("status").textContent = "";
+        return a;
+      }
 
-$('run').onclick = () => {
-  const a = load();
-  if (!a) return;
-  let steps = 0;
-  const batch = a.length > 6 ? 97 : 1;
-  timer = setInterval(() => {
-    for (let k = 0; k < batch && !isSorted(a); k++, steps++) nextPermutation(a);
-    draw(a);
-    const done = isSorted(a);
-    $('status').textContent = `${done ? 'Sorted after' : 'Tried'} ${steps.toLocaleString()} permutations.`;
-    if (done) {
-      clearInterval(timer);
-      $('stage').classList.add('done');
-    }
-  }, 40);
-};
+      $("run").onclick = () => {
+        const a = load();
+        if (!a) return;
+        let steps = 0;
+        const batch = a.length > 6 ? 97 : 1;
+        timer = setInterval(() => {
+          for (let k = 0; k < batch && !isSorted(a); k++, steps++)
+            nextPermutation(a);
+          draw(a);
+          const done = isSorted(a);
+          $("status").textContent =
+            `${done ? "Sorted after" : "Tried"} ${steps.toLocaleString()} permutations.`;
+          if (done) {
+            clearInterval(timer);
+            $("stage").classList.add("done");
+          }
+        }, 40);
+      };
 
-$('shuffle').onclick = () => {
-  const a = parse();
-  if (!a) return load();
-  for (let i = a.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [a[i], a[j]] = [a[j], a[i]];
-  }
-  $('nums').value = a.join(', ');
-  load();
-};
+      $("shuffle").onclick = () => {
+        const a = parse();
+        if (!a) return load();
+        for (let i = a.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [a[i], a[j]] = [a[j], a[i]];
+        }
+        $("nums").value = a.join(", ");
+        load();
+      };
 
-$('nums').oninput = load;
-$('code').textContent = [isSorted.toString().replace(/^/, 'const isSorted = ') + ';', nextPermutation, permutationSort].join('\n\n');
-$('copy').onclick = async () => {
-  try {
-    await navigator.clipboard.writeText($('code').textContent);
-    $('copy').textContent = 'Copied';
-  } catch {
-    $('copy').textContent = 'Select the code to copy it';
-  }
-};
-load();
-</script>
-</body>
+      $("nums").oninput = load;
+      $("code").textContent = [
+        isSorted.toString().replace(/^/, "const isSorted = ") + ";",
+        nextPermutation,
+        permutationSort
+      ].join("\n\n");
+      $("copy").onclick = async () => {
+        try {
+          await navigator.clipboard.writeText($("code").textContent);
+          $("copy").textContent = "Copied";
+        } catch {
+          $("copy").textContent = "Select the code to copy it";
+        }
+      };
+      load();
+    </script>
+  </body>
 </html>
