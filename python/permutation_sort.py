@@ -1,0 +1,20 @@
+from typing import List, Sequence
+
+
+def next_permutation(a: List[float]) -> None:
+    i = len(a) - 2
+    while i >= 0 and a[i] >= a[i + 1]:
+        i -= 1
+    if i >= 0:
+        j = len(a) - 1
+        while a[j] <= a[i]:
+            j -= 1
+        a[i], a[j] = a[j], a[i]
+    a[i + 1:] = reversed(a[i + 1:])
+
+
+def permutation_sort(values: Sequence[float]) -> List[float]:
+    a = list(values)
+    while any(x > y for x, y in zip(a, a[1:])):
+        next_permutation(a)
+    return a
